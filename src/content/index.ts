@@ -1,5 +1,5 @@
 import './styles.css';
-import { detectLocale, getMessages } from '../shared/i18n';
+import { getMessages, resolveLocale } from '../shared/i18n';
 import { AccountStore, SYNC_QUOTA_BYTES } from '../shared/storage';
 import {
   assignChatToFolder,
@@ -11,11 +11,20 @@ import {
   removeChatFromFolder,
   removeChatsFromFolderBatch,
   renameFolder,
+  setAllFoldersCollapsed,
   setFolderColor,
   syncChatTitles,
   toggleFolderCollapsed
 } from '../shared/tree';
-import type { AccountIdentity, AccountState, RuntimeMessage, StatusResponse, StorageMode } from '../shared/types';
+import type {
+  AccountIdentity,
+  AccountState,
+  ActiveChatInfo,
+  Locale,
+  RuntimeMessage,
+  StatusResponse,
+  StorageMode
+} from '../shared/types';
 import { DragController } from './dnd';
 import { deleteGeminiChatNatively } from './gemini-delete';
 import {
@@ -24,6 +33,7 @@ import {
   findMountInsertionPoint,
   findScrollContainer,
   getActiveChatId,
+  getActiveChatTitle,
   getNativeConversations,
   navigateToChat,
   openChatInNewTab,
@@ -56,7 +66,7 @@ class GeminiFoldersApp {
   constructor() {
     this.ui = new FolderUI({
       getState: () => this.state,
-      getLocale: () => detectLocale(document.documentElement.lang),
+      getLocale: () => this.getActiveLocale(),
       getActiveChatId: () => getActiveChatId(),
       getSelectMode: () => this.selectMode,
       getSelectedChats: () => this.selectedChats,
@@ -478,8 +488,24 @@ class GeminiFoldersApp {
     this.observer?.takeRecords();
   }
 
+  private getActiveLocale(): Locale {
+    return resolveLocale(this.state.settings.language, document.documentElement.lang);
+  }
+
+  private getActiveChatInfo(): ActiveChatInfo | null {
+    const id = getActiveChatId();
+    if (!id) return null;
+    const categorized = this.state.chats[id];
+    const domTitle = getActiveChatTitle(id);
+    return {
+      id,
+      title: domTitle || categorized?.title || id,
+      folderId: categorized?.folderId ?? null
+    };
+  }
+
   private syncNativeDomOnly(preloadedConvs = getNativeConversations()): void {
-    const msg = getMessages(detectLocale(document.documentElement.lang));
+    const msg = getMessages(this.getActiveLocale());
     syncNativeConversationDom({
       conversations: preloadedConvs,
       categorizedChats: this.state.chats,
@@ -518,7 +544,8 @@ class GeminiFoldersApp {
             categorizedCount: Object.keys(this.state.chats).length,
             folderCount: this.state.folders.length,
             accountSource: this.identity.source,
-            storageMode: this.storageMode
+            storageMode: this.storageMode,
+            locale: this.getActiveLocale()
           });
           sendResponse({ ok: true, diagnostics: diag });
           return false;
@@ -533,6 +560,47 @@ class GeminiFoldersApp {
             },
             updatedAt: Date.now()
           });
+          sendResponse({ ok: true });
+          return false;
+        }
+
+        if (message.type === 'GFE_SET_LANGUAGE') {
+          this.commitState({
+            ...this.state,
+            settings: {
+              ...this.state.settings,
+              language: message.language
+            },
+            updatedAt: Date.now()
+          });
+          sendResponse({ ok: true });
+          return false;
+        }
+
+        if (message.type === 'GFE_ASSIGN_ACTIVE_CHAT') {
+          if (message.folderId) {
+            this.commitState(
+              assignChatToFolder(this.state, {
+                chatId: message.chatId,
+                title: message.title,
+                folderId: message.folderId
+              })
+            );
+          } else {
+            this.commitState(removeChatFromFolder(this.state, message.chatId));
+          }
+          sendResponse({ ok: true });
+          return false;
+        }
+
+        if (message.type === 'GFE_OPEN_CHAT') {
+          navigateToChat(message.chatId);
+          sendResponse({ ok: true });
+          return false;
+        }
+
+        if (message.type === 'GFE_EXPAND_COLLAPSE_ALL') {
+          this.commitState(setAllFoldersCollapsed(this.state, Boolean(message.collapsed)));
           sendResponse({ ok: true });
           return false;
         }
@@ -557,13 +625,15 @@ class GeminiFoldersApp {
       storageMode: this.storageMode,
       syncBytesInUse,
       syncQuotaBytes: SYNC_QUOTA_BYTES,
+      activeChat: this.getActiveChatInfo(),
       health: collectAnonymizedDiagnostics({
         mounted: this.ui.rootEl.isConnected,
         mountStrategy: this.mountStrategy,
         categorizedCount: Object.keys(this.state.chats).length,
         folderCount: this.state.folders.length,
         accountSource: this.identity.source,
-        storageMode: this.storageMode
+        storageMode: this.storageMode,
+        locale: this.getActiveLocale()
       })
     };
   }

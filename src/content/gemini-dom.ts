@@ -4,6 +4,7 @@ import {
   type CategorizedChat,
   type DomHealth,
   type Folder,
+  type Locale,
   type StorageMode
 } from '../shared/types';
 import {
@@ -187,6 +188,35 @@ export function getActiveChatId(): string | null {
   return extractChatIdFromUrl(window.location.pathname);
 }
 
+export function getActiveChatTitle(chatId: string): string {
+  const nativeItems = document.querySelectorAll<HTMLElement>(
+    'gem-nav-list-item[data-test-id="conversation"], .gfe-native-conv-item'
+  );
+  for (const item of nativeItems) {
+    if (item.dataset.gfeChatId === chatId && item.dataset.gfeChatTitle) {
+      return item.dataset.gfeChatTitle;
+    }
+    const anchor = item.querySelector('a[href*="/app/"]');
+    if (anchor instanceof HTMLAnchorElement) {
+      const id = extractChatIdFromUrl(anchor.getAttribute('href') || anchor.href);
+      if (id === chatId) {
+        const title = (anchor.getAttribute('aria-label') || anchor.textContent || '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (title) return title;
+      }
+    }
+  }
+
+  const headerTitle = document.querySelector('[data-test-id="conversation-title"]')?.textContent?.trim();
+  if (headerTitle) return headerTitle;
+
+  const docTitle = document.title.replace(/\s*[-–|]\s*Gemini\s*$/i, '').trim();
+  if (docTitle && !/^gemini$/i.test(docTitle)) return docTitle;
+
+  return '';
+}
+
 export function navigateToChat(chatId: string): void {
   const targetUrl = buildChatUrl(chatId, window.location.pathname);
   const anchors = document.querySelectorAll('a[href*="/app/"]');
@@ -361,6 +391,7 @@ export function collectAnonymizedDiagnostics(params: {
   folderCount: number;
   accountSource: AccountIdentity['source'];
   storageMode: StorageMode;
+  locale?: Locale;
 }): DomHealth {
   const knownVars = [
     '--gem-sys-color--surface',
@@ -395,7 +426,7 @@ export function collectAnonymizedDiagnostics(params: {
     activeChatId: getActiveChatId() ? '<ID>' : null,
     accountSource: params.accountSource,
     storageMode: params.storageMode,
-    locale: detectLocale(document.documentElement.lang),
+    locale: params.locale ?? detectLocale(document.documentElement.lang),
     urlPattern: redactedPath,
     htmlLang: document.documentElement.lang || '',
     hasInfiniteScroller: Boolean(document.querySelector('infinite-scroller')),
