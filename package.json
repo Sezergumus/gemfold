@@ -1,0 +1,24 @@
+{
+  "name": "gemini-folder-extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Chrome Manifest V3 extension adding nested folders and drag & drop organization to Google Gemini.",
+  "scripts": {
+    "icons": "node scripts/generate-icons.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build:content": "vite build --config vite.content.config.ts",
+    "build:popup": "vite build --config vite.popup.config.ts",
+    "build": "npm run icons && npm run build:content && npm run build:popup",
+    "dev:content": "vite build --config vite.content.config.ts --watch"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.296",
+    "@types/node": "^22.13.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.9"
+  }
+}
