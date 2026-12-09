@@ -26,7 +26,18 @@ GemFold runs 100% locally in your browser with minimal permissions (`storage` an
 - No analytics, telemetry, or external backend requests.
 - Account isolation uses a one-way FNV-1a hash of the account label; raw emails are never stored in sync metadata or diagnostics.
 
-## Installation (Load Unpacked)
+## Installation
+
+### Quick Install (No Build Required)
+
+1. Download the latest `gemfold-v*.zip` from [GitHub Releases](https://github.com/Sezergumus/gemfold/releases/latest).
+2. Extract the zip file into a folder (for example `gemfold/`).
+3. Open `chrome://extensions` in Chrome (or Edge / Brave).
+4. Enable **Developer mode** in the top-right corner.
+5. Click **Load unpacked** and select the extracted folder (the one containing `manifest.json`).
+6. Open or reload `https://gemini.google.com`.
+
+### Build from Source
 
 1. Clone the repository and install dependencies:
    ```bash
@@ -35,10 +46,8 @@ GemFold runs 100% locally in your browser with minimal permissions (`storage` an
    npm install
    npm run build
    ```
-2. Open `chrome://extensions` in Chrome (or Edge / Brave).
-3. Enable **Developer mode** in the top-right corner.
-4. Click **Load unpacked** and select the generated `dist/` directory.
-5. Reload any open `https://gemini.google.com` tabs.
+2. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the generated `dist/` directory.
+3. Reload any open `https://gemini.google.com` tabs.
 
 ## Development Scripts
 
