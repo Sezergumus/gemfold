@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gemini Folders</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="popup-header">
+        <div class="brand">
+          <img src="./icons/icon-32.png" alt="" class="brand-icon" width="24" height="24" />
+          <div>
+            <h1 id="title-text" class="brand-title">Gemini Folders</h1>
+            <p id="stats-text" class="brand-sub">0 folders · 0 chats</p>
+          </div>
+        </div>
+        <span id="conn-badge" class="status-pill status-offline"></span>
+      </header>
+
+      <section class="card">
+        <div class="row-between">
+          <span id="account-label-title" class="muted-label">Account</span>
+          <span id="account-value" class="mono-pill">-</span>
+        </div>
+        <p id="conn-desc" class="helper-text"></p>
+      </section>
+
+      <section class="card">
+        <div class="row-between">
+          <div class="toggle-text">
+            <span id="hide-title" class="card-title">Hide from Recent</span>
+            <span id="hide-desc" class="helper-text"></span>
+          </div>
+          <label class="switch">
+            <input id="hide-toggle" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="row-between">
+          <span id="storage-title" class="card-title">Storage & Sync</span>
+          <span id="storage-mode-badge" class="mode-badge">Chrome Sync</span>
+        </div>
+        <div class="meter-track" aria-hidden="true">
+          <div id="meter-fill" class="meter-fill"></div>
+        </div>
+        <div class="row-between meter-meta">
+          <span id="quota-text" class="helper-text">0.0 KB / 100 KB</span>
+          <span id="quota-pct" class="helper-text">0%</span>
+        </div>
+      </section>
+
+      <section class="actions-grid">
+        <button id="export-btn" type="button" class="btn btn-primary"></button>
+        <button id="import-btn" type="button" class="btn btn-secondary"></button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden />
+      </section>
+
+      <button id="diag-btn" type="button" class="btn btn-ghost"></button>
+
+      <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+    </main>
+    <script type="module" src="./popup.ts"></script>
+  </body>
+</html>
