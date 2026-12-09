@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "Gemini Folders",
+  "default_locale": "en",
+  "name": "__MSG_extName__",
   "version": "1.0.0",
-  "description": "Organize Google Gemini conversations into nested folders with drag & drop, search, and Chrome Sync.",
+  "description": "__MSG_extDescription__",
   "permissions": ["storage", "activeTab"],
   "action": {
-    "default_title": "Gemini Folders",
+    "default_title": "__MSG_extName__",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",

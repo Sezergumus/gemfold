@@ -13,6 +13,7 @@ Chrome Manifest V3 extension that adds **nested folders**, **drag & drop** organ
 - **Right-Click Context Menu:** Open in new tab, Move to folder, Remove from folder, Select/Deselect, or Delete from Gemini.
 - **Hide from Recent Toggle:** Optionally hide categorized chats from the native Recent list below.
 - **Multi-Account & Chrome Sync:** Isolates folders per Google account, chunks state safely within `chrome.storage.sync` (with automatic `local` fallback on quota overflow), and supports JSON Export/Import via the toolbar popup.
+- **Multilingual UI:** Automatically matches Gemini's interface language across English, Turkish, Spanish, Portuguese, German, French, Japanese, Korean, and Chinese.
 
 ## Load Unpacked in Chrome
 1. Install dependencies and build:
