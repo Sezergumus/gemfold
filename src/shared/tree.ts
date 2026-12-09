@@ -4,10 +4,12 @@ import {
   type AccountState,
   type CategorizedChat,
   type Folder,
-  type FolderColorId
+  type FolderColorId,
+  type LanguagePreference
 } from './types';
 
 const VALID_COLOR_IDS = new Set<string>(FOLDER_COLORS.map((c) => c.id));
+const VALID_LANGUAGES = new Set<string>(['auto', 'en', 'tr', 'es', 'pt', 'de', 'fr', 'ja', 'ko', 'zh']);
 
 export function createEmptyState(now = Date.now()): AccountState {
   return {
@@ -15,7 +17,8 @@ export function createEmptyState(now = Date.now()): AccountState {
     folders: [],
     chats: {},
     settings: {
-      hideCategorizedFromRecent: false
+      hideCategorizedFromRecent: false,
+      language: 'auto'
     },
     updatedAt: now
   };
@@ -647,13 +650,102 @@ export function validateAndNormalizeState(raw: unknown, now = Date.now()): Accou
   }
 
   const rawSettings = obj.settings && typeof obj.settings === 'object' ? (obj.settings as Record<string, unknown>) : {};
+  const rawLang = typeof rawSettings.language === 'string' ? rawSettings.language : 'auto';
+  const language: LanguagePreference = VALID_LANGUAGES.has(rawLang)
+    ? (rawLang as LanguagePreference)
+    : 'auto';
+
   return {
     schemaVersion: SCHEMA_VERSION,
     folders,
     chats,
     settings: {
-      hideCategorizedFromRecent: Boolean(rawSettings.hideCategorizedFromRecent)
+      hideCategorizedFromRecent: Boolean(rawSettings.hideCategorizedFromRecent),
+      language
     },
     updatedAt: typeof obj.updatedAt === 'number' && Number.isFinite(obj.updatedAt) ? obj.updatedAt : now
   };
+}
+
+export function setAllFoldersCollapsed(
+  state: AccountState,
+  collapsed: boolean,
+  now = Date.now()
+): AccountState {
+  let changed = false;
+  const folders = state.folders.map((f) => {
+    if (f.collapsed !== collapsed) {
+      changed = true;
+      return { ...f, collapsed, updatedAt: now };
+    }
+    return f;
+  });
+  return changed ? { ...state, folders, updatedAt: now } : state;
+}
+
+export function mergeAccountStates(
+  current: AccountState,
+  incoming: AccountState,
+  now = Date.now()
+): { state: AccountState; addedFolders: number; addedChats: number } {
+  const existingFolderIds = new Set(current.folders.map((f) => f.id));
+  const mergedFolders = [...current.folders];
+  let addedFolders = 0;
+
+  for (const folder of incoming.folders) {
+    if (!existingFolderIds.has(folder.id)) {
+      existingFolderIds.add(folder.id);
+      mergedFolders.push(folder);
+      addedFolders++;
+    }
+  }
+
+  const mergedChats: Record<string, CategorizedChat> = { ...current.chats };
+  let addedChats = 0;
+  for (const [chatId, chat] of Object.entries(incoming.chats)) {
+    if (!mergedChats[chatId] && existingFolderIds.has(chat.folderId)) {
+      mergedChats[chatId] = chat;
+      addedChats++;
+    }
+  }
+
+  const normalized = validateAndNormalizeState(
+    {
+      ...current,
+      folders: mergedFolders,
+      chats: mergedChats,
+      updatedAt: now
+    },
+    now
+  );
+
+  return { state: normalized, addedFolders, addedChats };
+}
+
+export function exportStateToMarkdown(
+  state: AccountState,
+  origin = 'https://gemini.google.com',
+  accountIndex?: string | null
+): string {
+  const prefix = accountIndex ? `/u/${accountIndex}/app/` : '/app/';
+  const lines: string[] = ['# Gemini Folders', ''];
+
+  const walk = (parentId: string | null, depth: number) => {
+    const folders = getChildFolders(state, parentId);
+    for (const folder of folders) {
+      const heading = '#'.repeat(Math.min(6, depth + 2));
+      lines.push(`${heading} ${folder.name}`);
+      const chats = getFolderChats(state, folder.id);
+      if (chats.length > 0) {
+        for (const chat of chats) {
+          lines.push(`- [${chat.title}](${origin}${prefix}${encodeURIComponent(chat.id)})`);
+        }
+      }
+      lines.push('');
+      walk(folder.id, depth + 1);
+    }
+  };
+
+  walk(null, 0);
+  return lines.join('\n').trimEnd() + '\n';
 }

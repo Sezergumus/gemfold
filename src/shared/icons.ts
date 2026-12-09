@@ -29,7 +29,15 @@ export type IconName =
   | 'checkbox-unchecked'
   | 'checkbox-checked'
   | 'checkbox-indeterminate'
-  | 'minus';
+  | 'minus'
+  | 'download'
+  | 'upload'
+  | 'file-text'
+  | 'chevrons-up'
+  | 'chevrons-down'
+  | 'globe'
+  | 'terminal'
+  | 'rotate-ccw';
 
 export function createSvgIcon(name: IconName, size = 16, className?: string): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
@@ -171,6 +179,51 @@ export function createSvgIcon(name: IconName, size = 16, className?: string): SV
       break;
     case 'minus':
       addPath('M6 12h12', undefined, '2.2');
+      break;
+    case 'download':
+      addPath('M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4');
+      addPath('m7 10 5 5 5-5');
+      addPath('M12 15V3');
+      break;
+    case 'upload':
+      addPath('M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4');
+      addPath('m17 8-5-5-5 5');
+      addPath('M12 3v12');
+      break;
+    case 'file-text':
+      addPath('M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z');
+      addPath('M14 2v6h6');
+      addPath('M16 13H8');
+      addPath('M16 17H8');
+      addPath('M10 9H8');
+      break;
+    case 'chevrons-up':
+      addPath('m17 11-5-5-5 5');
+      addPath('m17 18-5-5-5 5');
+      break;
+    case 'chevrons-down':
+      addPath('m7 6 5 5 5-5');
+      addPath('m7 13 5 5 5-5');
+      break;
+    case 'globe': {
+      const c = document.createElementNS(SVG_NS, 'circle');
+      c.setAttribute('cx', '12');
+      c.setAttribute('cy', '12');
+      c.setAttribute('r', '9');
+      svg.appendChild(c);
+      addPath('M3.6 9h16.8');
+      addPath('M3.6 15h16.8');
+      addPath('M12 3a13 13 0 0 0 0 18');
+      addPath('M12 3a13 13 0 0 1 0 18');
+      break;
+    }
+    case 'terminal':
+      addPath('m4 17 6-6-6-6');
+      addPath('M12 19h8');
+      break;
+    case 'rotate-ccw':
+      addPath('M3 12a9 9 0 1 0 3-6.7L3 8');
+      addPath('M3 3v5h5');
       break;
   }
 

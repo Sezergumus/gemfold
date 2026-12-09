@@ -1,6 +1,7 @@
 export const SCHEMA_VERSION = 1 as const;
 
 export type Locale = 'en' | 'tr' | 'es' | 'pt' | 'de' | 'fr' | 'ja' | 'ko' | 'zh';
+export type LanguagePreference = 'auto' | Locale;
 
 export type FolderColorId =
   | 'default'
@@ -52,6 +53,7 @@ export interface CategorizedChat {
 
 export interface AccountSettings {
   hideCategorizedFromRecent: boolean;
+  language?: LanguagePreference;
 }
 
 export interface AccountState {
@@ -103,7 +105,17 @@ export type RuntimeMessage =
   | { type: 'GFE_GET_STATUS' }
   | { type: 'GFE_GET_DIAGNOSTICS' }
   | { type: 'GFE_SET_HIDE_RECENT'; hide: boolean }
+  | { type: 'GFE_SET_LANGUAGE'; language: LanguagePreference }
+  | { type: 'GFE_ASSIGN_ACTIVE_CHAT'; chatId: string; title: string; folderId: string | null }
+  | { type: 'GFE_OPEN_CHAT'; chatId: string }
+  | { type: 'GFE_EXPAND_COLLAPSE_ALL'; collapsed: boolean }
   | { type: 'GFE_RELOAD_STATE' };
+
+export interface ActiveChatInfo {
+  id: string;
+  title: string;
+  folderId: string | null;
+}
 
 export interface StatusResponse {
   ok: boolean;
@@ -112,5 +124,6 @@ export interface StatusResponse {
   storageMode: StorageMode;
   syncBytesInUse: number;
   syncQuotaBytes: number;
+  activeChat: ActiveChatInfo | null;
   health: DomHealth;
 }
