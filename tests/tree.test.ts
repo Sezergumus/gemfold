@@ -6,13 +6,16 @@ import {
   createEmptyState,
   createFolder,
   deleteFolderCascade,
+  exportStateToMarkdown,
   filterTreeByQuery,
   getFolderChats,
   getRecursiveChatCount,
+  mergeAccountStates,
   moveFolder,
   removeChatFromFolder,
   removeChatsFromFolderBatch,
   reorderChatInFolder,
+  setAllFoldersCollapsed,
   syncChatTitles,
   validateAndNormalizeState
 } from '../src/shared/tree';
@@ -153,5 +156,32 @@ describe('folder tree state', () => {
     const removed = removeChatsFromFolderBatch(moved, ['c1', 'nonexistent'], 300);
     expect(getFolderChats(removed, 'f2').map((c) => [c.id, c.order])).toEqual([['c3', 0]]);
     expect(removeChatsFromFolderBatch(removed, ['missing'], 301)).toBe(removed);
+  });
+
+  it('merges backups without overwriting existing folders/chats, toggles all collapsed, and exports markdown', () => {
+    let current = createEmptyState(100);
+    current = createFolder(current, { id: 'f1', name: 'Work' }, 101).state;
+    current = assignChatToFolder(current, { chatId: 'c1', title: 'Existing', folderId: 'f1' }, 102);
+
+    let incoming = createEmptyState(200);
+    incoming = createFolder(incoming, { id: 'f1', name: 'Work Duplicate' }, 201).state;
+    incoming = createFolder(incoming, { id: 'f2', name: 'Archive', parentId: 'f1' }, 202).state;
+    incoming = assignChatToFolder(incoming, { chatId: 'c1', title: 'Duplicate Chat', folderId: 'f2' }, 203);
+    incoming = assignChatToFolder(incoming, { chatId: 'c2', title: 'Imported Chat', folderId: 'f2' }, 204);
+
+    const merged = mergeAccountStates(current, incoming, 300);
+    expect(merged.addedFolders).toBe(1);
+    expect(merged.addedChats).toBe(1);
+    expect(merged.state.folders.find((f) => f.id === 'f1')?.name).toBe('Work');
+    expect(merged.state.chats['c1']?.folderId).toBe('f1');
+    expect(merged.state.chats['c2']?.folderId).toBe('f2');
+
+    const collapsed = setAllFoldersCollapsed(merged.state, true, 301);
+    expect(collapsed.folders.every((f) => f.collapsed)).toBe(true);
+
+    const md = exportStateToMarkdown(merged.state);
+    expect(md).toContain('## Work');
+    expect(md).toContain('### Archive');
+    expect(md).toContain('[Imported Chat](https://gemini.google.com/app/c2)');
   });
 });

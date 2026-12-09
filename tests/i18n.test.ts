@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SUPPORTED_LOCALES, detectLocale, getMessages } from '../src/shared/i18n';
+import { SUPPORTED_LOCALES, detectLocale, getMessages, resolveLocale } from '../src/shared/i18n';
 import { FOLDER_COLORS } from '../src/shared/types';
 
 describe('i18n localization', () => {
@@ -15,6 +15,10 @@ describe('i18n localization', () => {
     expect(detectLocale('zh-CN')).toBe('zh');
     expect(detectLocale('zh_TW')).toBe('zh');
     expect(detectLocale('sv-SE')).toBe('en');
+
+    expect(resolveLocale('auto', 'tr')).toBe('tr');
+    expect(resolveLocale('ja', 'tr')).toBe('ja');
+    expect(resolveLocale(undefined, 'de-AT')).toBe('de');
   });
 
   it('provides complete, non-empty message strings and color labels for every locale', () => {
