@@ -1,6 +1,6 @@
 export const SCHEMA_VERSION = 1 as const;
 
-export type Locale = 'tr' | 'en';
+export type Locale = 'en' | 'tr' | 'es' | 'pt' | 'de' | 'fr' | 'ja' | 'ko' | 'zh';
 
 export type FolderColorId =
   | 'default'

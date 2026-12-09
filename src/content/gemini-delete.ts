@@ -12,8 +12,10 @@ export type DeleteChatResult =
   | { ok: true }
   | { ok: false; reason: DeleteChatFailReason };
 
-const DELETE_TEXT_RE = /^(sil|sohbeti sil|kalıcı olarak sil|delete|delete chat|delete permanently)$/i;
-const CANCEL_TEXT_RE = /^(iptal|vazgeç|cancel|close|kapat)$/i;
+const DELETE_TEXT_RE =
+  /^(sil|sohbeti sil|kalıcı olarak sil|delete|delete chat|delete permanently|eliminar|eliminar chat|eliminar permanentemente|borrar|excluir|excluir conversa|excluir permanentemente|apagar|löschen|chat löschen|endgültig löschen|supprimer|supprimer la discussion|supprimer définitivement|削除|チャットを削除|完全に削除|삭제|채팅 삭제|영구 삭제|删除|刪除|删除对话|永久删除|刪除對話)$/i;
+const CANCEL_TEXT_RE =
+  /^(iptal|vazgeç|kapat|cancel|close|cancelar|cerrar|fechar|abbrechen|schließen|annuler|fermer|キャンセル|閉じる|취소|닫기|取消|关闭|關閉)$/i;
 const DELETE_ICON_RE = /^delete(_outline|_forever)?$/i;
 
 function findNativeConversationItem(chatId: string): HTMLElement | null {
