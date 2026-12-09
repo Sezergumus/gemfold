@@ -41,24 +41,39 @@ interface PopupContext {
   activeChat: ActiveChatInfo | null;
 }
 
+interface DropdownOption {
+  value: string;
+  label: string;
+  dotColor?: string;
+  indent?: number;
+}
+
 let ctx: PopupContext | null = null;
 let importMode: 'merge' | 'replace' = 'merge';
 let quickQuery = '';
+let snackbarTimer: number | null = null;
+let activeMenuCleanup: (() => void) | null = null;
 
 const titleText = document.getElementById('title-text')!;
 const statsText = document.getElementById('stats-text')!;
+const connDot = document.getElementById('conn-dot')!;
 const openGeminiBtn = document.getElementById('open-gemini-btn') as HTMLButtonElement;
-const connBadge = document.getElementById('conn-badge')!;
 const tabQuick = document.getElementById('tab-quick') as HTMLButtonElement;
 const tabSettings = document.getElementById('tab-settings') as HTMLButtonElement;
 const panelQuick = document.getElementById('panel-quick')!;
 const panelSettings = document.getElementById('panel-settings')!;
 
 const activeChatCard = document.getElementById('active-chat-card')!;
-const noActiveChatCard = document.getElementById('no-active-chat-card')!;
+const activeChatIconSlot = document.getElementById('active-chat-icon-slot')!;
 const activeChatLabel = document.getElementById('active-chat-label')!;
 const activeChatTitle = document.getElementById('active-chat-title')!;
-const activeChatFolderSelect = document.getElementById('active-chat-folder') as HTMLSelectElement;
+const activeChatFolderBtn = document.getElementById('active-chat-folder-btn') as HTMLButtonElement;
+const activeChatFolderDot = document.getElementById('active-chat-folder-dot')!;
+const activeChatFolderLabel = document.getElementById('active-chat-folder-label')!;
+const activeChatFolderChevron = document.getElementById('active-chat-folder-chevron')!;
+
+const noActiveChatCard = document.getElementById('no-active-chat-card')!;
+const noActiveChatIcon = document.getElementById('no-active-chat-icon')!;
 const noActiveChatText = document.getElementById('no-active-chat-text')!;
 
 const searchIconSlot = document.getElementById('search-icon-slot')!;
@@ -68,21 +83,28 @@ const expandAllBtn = document.getElementById('expand-all-btn') as HTMLButtonElem
 const collapseAllBtn = document.getElementById('collapse-all-btn') as HTMLButtonElement;
 const quickResults = document.getElementById('quick-results')!;
 
+const hideIconSlot = document.getElementById('hide-icon-slot')!;
 const hideTitle = document.getElementById('hide-title')!;
 const hideDesc = document.getElementById('hide-desc')!;
 const hideToggle = document.getElementById('hide-toggle') as HTMLInputElement;
 
-const accountLabelTitle = document.getElementById('account-label-title')!;
+const accountAvatar = document.getElementById('account-avatar')!;
 const accountValue = document.getElementById('account-value')!;
 const connDesc = document.getElementById('conn-desc')!;
+const connBadge = document.getElementById('conn-badge')!;
+
 const langIconSlot = document.getElementById('lang-icon-slot')!;
 const langTitle = document.getElementById('lang-title')!;
-const langSelect = document.getElementById('lang-select') as HTMLSelectElement;
+const langBtn = document.getElementById('lang-btn') as HTMLButtonElement;
+const langBtnLabel = document.getElementById('lang-btn-label')!;
+const langBtnChevron = document.getElementById('lang-btn-chevron')!;
+
 const storageTitle = document.getElementById('storage-title')!;
 const storageModeBadge = document.getElementById('storage-mode-badge')!;
 const meterFill = document.getElementById('meter-fill')!;
 const quotaText = document.getElementById('quota-text')!;
 const quotaPct = document.getElementById('quota-pct')!;
+
 const importModeTitle = document.getElementById('import-mode-title')!;
 const modeMergeBtn = document.getElementById('mode-merge-btn') as HTMLButtonElement;
 const modeReplaceBtn = document.getElementById('mode-replace-btn') as HTMLButtonElement;
@@ -92,7 +114,9 @@ const importFile = document.getElementById('import-file') as HTMLInputElement;
 const exportMdBtn = document.getElementById('export-md-btn') as HTMLButtonElement;
 const diagBtn = document.getElementById('diag-btn') as HTMLButtonElement;
 const resetBtn = document.getElementById('reset-btn') as HTMLButtonElement;
-const feedback = document.getElementById('feedback')!;
+
+const menuPortal = document.getElementById('menu-portal')!;
+const snackbar = document.getElementById('snackbar')!;
 
 function getMsg() {
   const pref = ctx?.state.settings.language ?? 'auto';
@@ -105,12 +129,21 @@ function setBtnWithIcon(btn: HTMLButtonElement, icon: IconName, text: string, si
   btn.replaceChildren(createSvgIcon(icon, size), span);
 }
 
-function setFeedback(text: string, isError = false): void {
-  feedback.textContent = text;
-  feedback.classList.toggle('is-error', isError);
+function showSnackbar(text: string, isError = false): void {
+  if (snackbarTimer !== null) {
+    window.clearTimeout(snackbarTimer);
+  }
+  snackbar.textContent = text;
+  snackbar.classList.toggle('is-error', isError);
+  snackbar.classList.add('is-visible');
+  snackbarTimer = window.setTimeout(() => {
+    snackbar.classList.remove('is-visible');
+    snackbarTimer = null;
+  }, 2600);
 }
 
 function switchTab(tab: 'quick' | 'settings'): void {
+  closeDropdownMenu();
   const isQuick = tab === 'quick';
   tabQuick.classList.toggle('is-active', isQuick);
   tabSettings.classList.toggle('is-active', !isQuick);
@@ -121,19 +154,24 @@ function switchTab(tab: 'quick' | 'settings'): void {
 }
 
 function initStaticIcons(): void {
-  searchIconSlot.replaceChildren(createSvgIcon('search', 14));
+  activeChatIconSlot.replaceChildren(createSvgIcon('chat', 14));
+  activeChatFolderChevron.replaceChildren(createSvgIcon('chevron-right', 14));
+  noActiveChatIcon.replaceChildren(createSvgIcon('chat', 15));
+  searchIconSlot.replaceChildren(createSvgIcon('search', 15));
   quickSearchClear.replaceChildren(createSvgIcon('close', 13));
-  expandAllBtn.replaceChildren(createSvgIcon('chevrons-down', 15));
-  collapseAllBtn.replaceChildren(createSvgIcon('chevrons-up', 15));
-  langIconSlot.replaceChildren(createSvgIcon('globe', 15));
+  expandAllBtn.replaceChildren(createSvgIcon('chevrons-down', 16));
+  collapseAllBtn.replaceChildren(createSvgIcon('chevrons-up', 16));
+  hideIconSlot.replaceChildren(createSvgIcon('eye-off', 16));
+  langIconSlot.replaceChildren(createSvgIcon('globe', 16));
+  langBtnChevron.replaceChildren(createSvgIcon('chevron-right', 14));
 }
 
 function applyLocalizedLabels(): void {
   const msg = getMsg();
   titleText.textContent = msg.popupTitle;
-  tabQuick.textContent = msg.popupTabQuick;
-  tabSettings.textContent = msg.popupTabSettings;
-  setBtnWithIcon(openGeminiBtn, 'external-link', msg.popupOpenGemini, 12);
+  setBtnWithIcon(tabQuick, 'folder', msg.popupTabQuick, 14);
+  setBtnWithIcon(tabSettings, 'globe', msg.popupTabSettings, 14);
+  setBtnWithIcon(openGeminiBtn, 'external-link', msg.popupOpenGemini, 13);
 
   activeChatLabel.textContent = msg.popupCurrentChat;
   noActiveChatText.textContent = msg.popupNoActiveChat;
@@ -148,7 +186,6 @@ function applyLocalizedLabels(): void {
   hideTitle.textContent = msg.popupHideRecentTitle;
   hideDesc.textContent = msg.popupHideRecentDesc;
 
-  accountLabelTitle.textContent = msg.popupAccount;
   langTitle.textContent = msg.popupLanguageTitle;
   storageTitle.textContent = msg.popupStorageTitle;
   importModeTitle.textContent = msg.popupImportModeTitle;
@@ -161,28 +198,9 @@ function applyLocalizedLabels(): void {
   setBtnWithIcon(diagBtn, 'terminal', msg.popupDiagnostics, 13);
   setBtnWithIcon(resetBtn, 'rotate-ccw', msg.popupResetFolders, 13);
 
-  populateLanguageSelect();
-}
-
-function populateLanguageSelect(): void {
-  const msg = getMsg();
   const currentPref: LanguagePreference = ctx?.state.settings.language ?? 'auto';
-  const frag = document.createDocumentFragment();
-
-  const autoOpt = document.createElement('option');
-  autoOpt.value = 'auto';
-  autoOpt.textContent = msg.popupLanguageAuto;
-  frag.appendChild(autoOpt);
-
-  for (const item of LOCALE_ENDONYMS) {
-    const opt = document.createElement('option');
-    opt.value = item.value;
-    opt.textContent = item.label;
-    frag.appendChild(opt);
-  }
-
-  langSelect.replaceChildren(frag);
-  langSelect.value = currentPref;
+  const langMatch = LOCALE_ENDONYMS.find((l) => l.value === currentPref);
+  langBtnLabel.textContent = langMatch ? langMatch.label : msg.popupLanguageAuto;
 }
 
 function flattenFoldersWithPaths(
@@ -197,13 +215,119 @@ function flattenFoldersWithPaths(
         name: f.name,
         path,
         depth,
-        color: f.color === 'default' ? 'var(--text-muted)' : (COLOR_HEX.get(f.color) ?? 'var(--text-muted)')
+        color:
+          f.color === 'default'
+            ? 'var(--md-text-muted)'
+            : (COLOR_HEX.get(f.color) ?? 'var(--md-text-muted)')
       });
       walk(f.id, depth + 1, path);
     }
   };
   walk(null, 0, '');
   return result;
+}
+
+function closeDropdownMenu(): void {
+  activeMenuCleanup?.();
+  activeMenuCleanup = null;
+}
+
+function openDropdownMenu(params: {
+  trigger: HTMLButtonElement;
+  options: DropdownOption[];
+  selectedValue: string;
+  onSelect: (value: string) => void;
+}): void {
+  const wasExpanded = params.trigger.getAttribute('aria-expanded') === 'true';
+  closeDropdownMenu();
+  if (wasExpanded) return;
+
+  const menu = document.createElement('div');
+  menu.className = 'm3-dropdown-menu';
+  menu.setAttribute('role', 'listbox');
+
+  for (const opt of params.options) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `m3-dropdown-item ${opt.value === params.selectedValue ? 'is-selected' : ''}`;
+    btn.setAttribute('role', 'option');
+    btn.setAttribute('aria-selected', String(opt.value === params.selectedValue));
+    if (opt.indent && opt.indent > 0) {
+      btn.style.paddingLeft = `${10 + Math.min(opt.indent, 4) * 12}px`;
+    }
+
+    if (opt.dotColor) {
+      const dot = document.createElement('span');
+      dot.className = 'm3-color-dot';
+      dot.style.backgroundColor = opt.dotColor;
+      btn.appendChild(dot);
+    }
+
+    const label = document.createElement('span');
+    label.className = 'm3-dropdown-item-label';
+    label.textContent = opt.label;
+    btn.appendChild(label);
+
+    if (opt.value === params.selectedValue) {
+      btn.appendChild(createSvgIcon('check', 14));
+    }
+
+    btn.addEventListener('click', () => {
+      closeDropdownMenu();
+      params.onSelect(opt.value);
+    });
+
+    menu.appendChild(btn);
+  }
+
+  menuPortal.appendChild(menu);
+
+  const rect = params.trigger.getBoundingClientRect();
+  const menuWidth = Math.max(rect.width, menu.offsetWidth);
+  const menuHeight = menu.offsetHeight;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+
+  const left = Math.max(10, Math.min(vw - menuWidth - 10, rect.right - menuWidth));
+  let top = rect.bottom + 6;
+  let originY = 'top';
+  if (top + menuHeight > vh - 10) {
+    top = Math.max(10, rect.top - menuHeight - 6);
+    originY = 'bottom';
+  }
+
+  menu.style.left = `${Math.round(left)}px`;
+  menu.style.top = `${Math.round(top)}px`;
+  menu.style.width = `${Math.round(menuWidth)}px`;
+  menu.style.setProperty('--menu-origin', `${originY} center`);
+
+  params.trigger.setAttribute('aria-expanded', 'true');
+
+  const onOutside = (e: PointerEvent) => {
+    if (!menu.contains(e.target as Node) && !params.trigger.contains(e.target as Node)) {
+      closeDropdownMenu();
+    }
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeDropdownMenu();
+      params.trigger.focus();
+    }
+  };
+
+  const timer = window.setTimeout(() => {
+    document.addEventListener('pointerdown', onOutside, true);
+    document.addEventListener('keydown', onKey, true);
+  }, 0);
+
+  activeMenuCleanup = () => {
+    window.clearTimeout(timer);
+    document.removeEventListener('pointerdown', onOutside, true);
+    document.removeEventListener('keydown', onKey, true);
+    params.trigger.setAttribute('aria-expanded', 'false');
+    menu.remove();
+  };
 }
 
 function renderActiveChatCard(data: PopupContext): void {
@@ -225,23 +349,17 @@ function renderActiveChatCard(data: PopupContext): void {
   activeChatTitle.textContent = data.activeChat.title || msg.untitledChat;
   activeChatTitle.title = data.activeChat.title || msg.untitledChat;
 
-  const frag = document.createDocumentFragment();
-  const noneOpt = document.createElement('option');
-  noneOpt.value = '';
-  noneOpt.textContent = msg.popupUncategorized;
-  frag.appendChild(noneOpt);
+  const currentFolder = data.activeChat.folderId
+    ? getFolderById(data.state, data.activeChat.folderId)
+    : undefined;
+  activeChatFolderLabel.textContent = currentFolder ? currentFolder.name : msg.popupUncategorized;
+  activeChatFolderDot.style.backgroundColor = currentFolder
+    ? currentFolder.color === 'default'
+      ? 'var(--md-text-muted)'
+      : (COLOR_HEX.get(currentFolder.color) ?? 'var(--md-text-muted)')
+    : 'var(--md-outline-variant)';
 
-  for (const folder of flattenFoldersWithPaths(data.state)) {
-    const opt = document.createElement('option');
-    opt.value = folder.id;
-    const indent = folder.depth > 0 ? `${'  '.repeat(folder.depth)}↳ ` : '';
-    opt.textContent = `${indent}${folder.name}`;
-    frag.appendChild(opt);
-  }
-
-  activeChatFolderSelect.replaceChildren(frag);
-  activeChatFolderSelect.value = data.activeChat.folderId ?? '';
-  activeChatFolderSelect.disabled = data.state.folders.length === 0 && !data.activeChat.folderId;
+  activeChatFolderBtn.disabled = data.state.folders.length === 0 && !data.activeChat.folderId;
 }
 
 function renderQuickSearchResults(data: PopupContext): void {
@@ -254,7 +372,7 @@ function renderQuickSearchResults(data: PopupContext): void {
 
   if (allChats.length === 0) {
     const empty = document.createElement('div');
-    empty.className = 'quick-empty';
+    empty.className = 'm3-results-empty';
     empty.textContent = msg.popupEmptyQuickHint;
     quickResults.replaceChildren(empty);
     return;
@@ -273,7 +391,7 @@ function renderQuickSearchResults(data: PopupContext): void {
 
   if (matches.length === 0) {
     const empty = document.createElement('div');
-    empty.className = 'quick-empty';
+    empty.className = 'm3-results-empty';
     empty.textContent = msg.popupNoSearchMatches;
     quickResults.replaceChildren(empty);
     return;
@@ -284,30 +402,32 @@ function renderQuickSearchResults(data: PopupContext): void {
     const meta = folderMeta.get(chat.folderId) ?? getFolderById(data.state, chat.folderId);
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'quick-item';
+    btn.className = 'm3-result-item';
 
     const dot = document.createElement('span');
-    dot.className = 'quick-dot';
+    dot.className = 'm3-result-dot';
     dot.style.backgroundColor =
       meta && 'color' in meta
         ? meta.color === 'default' || meta.color.startsWith('var(')
-          ? 'var(--text-muted)'
+          ? 'var(--md-text-muted)'
           : COLOR_HEX.get(meta.color) ?? meta.color
-        : 'var(--text-muted)';
+        : 'var(--md-text-muted)';
 
     const textWrap = document.createElement('div');
-    textWrap.className = 'quick-item-text';
+    textWrap.className = 'm3-result-copy';
 
     const titleEl = document.createElement('span');
-    titleEl.className = 'quick-item-title';
+    titleEl.className = 'm3-result-title';
     titleEl.textContent = chat.title || msg.untitledChat;
 
     const folderEl = document.createElement('span');
-    folderEl.className = 'quick-item-folder';
+    folderEl.className = 'm3-result-sub';
     folderEl.textContent = meta && 'path' in meta ? meta.path : (meta?.name ?? '');
 
+    const arrow = createSvgIcon('chevron-right', 14, 'm3-result-arrow');
+
     textWrap.append(titleEl, folderEl);
-    btn.append(dot, textWrap);
+    btn.append(dot, textWrap, arrow);
 
     btn.addEventListener('click', () => {
       void openChatFromPopup(chat.id);
@@ -327,12 +447,15 @@ function renderContext(data: PopupContext): void {
   const chatCount = Object.keys(data.state.chats).length;
 
   statsText.textContent = msg.popupStats(folderCount, chatCount);
+  connDot.classList.toggle('is-online', data.connected);
   connBadge.textContent = data.connected ? 'ON' : 'OFF';
-  connBadge.className = `status-pill ${data.connected ? 'status-online' : 'status-offline'}`;
+  connBadge.classList.toggle('is-online', data.connected);
   openGeminiBtn.classList.toggle('hidden', data.connected);
 
   connDesc.textContent = data.connected ? msg.popupConnected : msg.popupOffline;
-  accountValue.textContent = data.identity.label || data.identity.key;
+  const accountLabel = data.identity.label || data.identity.key;
+  accountValue.textContent = accountLabel;
+  accountAvatar.textContent = (accountLabel.trim()[0] || 'G').toUpperCase();
 
   hideToggle.checked = data.state.settings.hideCategorizedFromRecent;
   expandAllBtn.disabled = folderCount === 0;
@@ -341,6 +464,7 @@ function renderContext(data: PopupContext): void {
   const isFallback = data.storageMode === 'local-fallback';
   storageModeBadge.textContent = isFallback ? msg.popupLocalFallbackMode : msg.popupSyncMode;
   storageModeBadge.classList.toggle('is-fallback', isFallback);
+  storageModeBadge.classList.toggle('is-sync', !isFallback);
 
   const kbUsed = (data.syncBytesInUse / 1024).toFixed(1);
   const kbTotal = Math.round(SYNC_QUOTA_BYTES / 1024);
@@ -471,23 +595,88 @@ quickSearchClear.addEventListener('click', () => {
   quickSearchInput.focus();
 });
 
-activeChatFolderSelect.addEventListener('change', async () => {
+activeChatFolderBtn.addEventListener('click', () => {
   if (!ctx?.connected || ctx.tabId === null || !ctx.activeChat) return;
-  const folderId = activeChatFolderSelect.value || null;
-  await sendTabMessage(ctx.tabId, {
-    type: 'GFE_ASSIGN_ACTIVE_CHAT',
-    chatId: ctx.activeChat.id,
-    title: ctx.activeChat.title,
-    folderId
-  });
-  await refreshFromActiveTab();
   const msg = getMsg();
-  if (folderId) {
-    const folder = getFolderById(ctx.state, folderId);
-    if (folder) setFeedback(msg.toastMovedToFolder(folder.name));
-  } else {
-    setFeedback(msg.toastRemovedFromFolder);
-  }
+  const options: DropdownOption[] = [
+    {
+      value: '',
+      label: msg.popupUncategorized,
+      dotColor: 'var(--md-outline-variant)'
+    },
+    ...flattenFoldersWithPaths(ctx.state).map((f) => ({
+      value: f.id,
+      label: f.name,
+      dotColor: f.color,
+      indent: f.depth
+    }))
+  ];
+
+  openDropdownMenu({
+    trigger: activeChatFolderBtn,
+    options,
+    selectedValue: ctx.activeChat.folderId ?? '',
+    onSelect: (value) => {
+      void (async () => {
+        if (!ctx?.connected || ctx.tabId === null || !ctx.activeChat) return;
+        const folderId = value || null;
+        await sendTabMessage(ctx.tabId, {
+          type: 'GFE_ASSIGN_ACTIVE_CHAT',
+          chatId: ctx.activeChat.id,
+          title: ctx.activeChat.title,
+          folderId
+        });
+        await refreshFromActiveTab();
+        const curMsg = getMsg();
+        if (folderId) {
+          const folder = getFolderById(ctx.state, folderId);
+          if (folder) showSnackbar(curMsg.toastMovedToFolder(folder.name));
+        } else {
+          showSnackbar(curMsg.toastRemovedFromFolder);
+        }
+      })();
+    }
+  });
+});
+
+langBtn.addEventListener('click', () => {
+  if (!ctx) return;
+  const msg = getMsg();
+  const options: DropdownOption[] = [
+    { value: 'auto', label: msg.popupLanguageAuto },
+    ...LOCALE_ENDONYMS.map((item) => ({ value: item.value, label: item.label }))
+  ];
+
+  openDropdownMenu({
+    trigger: langBtn,
+    options,
+    selectedValue: ctx.state.settings.language ?? 'auto',
+    onSelect: (value) => {
+      void (async () => {
+        if (!ctx) return;
+        const language = value as LanguagePreference;
+        const nextState: AccountState = {
+          ...ctx.state,
+          settings: { ...ctx.state.settings, language },
+          updatedAt: Date.now()
+        };
+
+        if (ctx.connected && ctx.tabId !== null) {
+          await sendTabMessage(ctx.tabId, { type: 'GFE_SET_LANGUAGE', language });
+          await refreshFromActiveTab();
+          return;
+        }
+
+        const saved = await store.save(ctx.identity.key, nextState, ctx.identity.label);
+        renderContext({
+          ...ctx,
+          state: nextState,
+          storageMode: saved.storageMode,
+          syncBytesInUse: saved.syncBytesInUse
+        });
+      })();
+    }
+  });
 });
 
 async function handleExpandCollapse(collapsed: boolean): Promise<void> {
@@ -506,7 +695,7 @@ async function handleExpandCollapse(collapsed: boolean): Promise<void> {
       syncBytesInUse: saved.syncBytesInUse
     });
   }
-  setFeedback(collapsed ? msg.popupCollapsedAll : msg.popupExpandedAll);
+  showSnackbar(collapsed ? msg.popupCollapsedAll : msg.popupExpandedAll);
 }
 
 expandAllBtn.addEventListener('click', () => void handleExpandCollapse(false));
@@ -523,30 +712,6 @@ hideToggle.addEventListener('change', async () => {
 
   if (ctx.connected && ctx.tabId !== null) {
     await sendTabMessage(ctx.tabId, { type: 'GFE_SET_HIDE_RECENT', hide });
-    await refreshFromActiveTab();
-    return;
-  }
-
-  const saved = await store.save(ctx.identity.key, nextState, ctx.identity.label);
-  renderContext({
-    ...ctx,
-    state: nextState,
-    storageMode: saved.storageMode,
-    syncBytesInUse: saved.syncBytesInUse
-  });
-});
-
-langSelect.addEventListener('change', async () => {
-  if (!ctx) return;
-  const language = langSelect.value as LanguagePreference;
-  const nextState: AccountState = {
-    ...ctx.state,
-    settings: { ...ctx.state.settings, language },
-    updatedAt: Date.now()
-  };
-
-  if (ctx.connected && ctx.tabId !== null) {
-    await sendTabMessage(ctx.tabId, { type: 'GFE_SET_LANGUAGE', language });
     await refreshFromActiveTab();
     return;
   }
@@ -585,7 +750,7 @@ exportBtn.addEventListener('click', () => {
   a.download = `gemini-folders-backup-${date}.json`;
   a.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  setFeedback(msg.popupExported);
+  showSnackbar(msg.popupExported);
 });
 
 exportMdBtn.addEventListener('click', () => {
@@ -601,7 +766,7 @@ exportMdBtn.addEventListener('click', () => {
   a.download = `gemini-folders-${date}.md`;
   a.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  setFeedback(msg.popupExportedMd);
+  showSnackbar(msg.popupExportedMd);
 });
 
 importBtn.addEventListener('click', () => {
@@ -653,16 +818,16 @@ importFile.addEventListener('change', async () => {
         syncBytesInUse: saved.syncBytesInUse
       });
     }
-    setFeedback(feedbackText);
+    showSnackbar(feedbackText);
   } catch {
-    setFeedback(msg.popupImportError, true);
+    showSnackbar(msg.popupImportError, true);
   }
 });
 
 diagBtn.addEventListener('click', async () => {
   const msg = getMsg();
   if (!ctx?.connected || ctx.tabId === null) {
-    setFeedback(msg.popupDiagnosticsFailed, true);
+    showSnackbar(msg.popupDiagnosticsFailed, true);
     return;
   }
 
@@ -670,15 +835,15 @@ diagBtn.addEventListener('click', async () => {
     type: 'GFE_GET_DIAGNOSTICS'
   });
   if (!res?.ok || !res.diagnostics) {
-    setFeedback(msg.popupDiagnosticsFailed, true);
+    showSnackbar(msg.popupDiagnosticsFailed, true);
     return;
   }
 
   try {
     await navigator.clipboard.writeText(JSON.stringify(res.diagnostics, null, 2));
-    setFeedback(msg.popupDiagnosticsCopied);
+    showSnackbar(msg.popupDiagnosticsCopied);
   } catch {
-    setFeedback(msg.popupDiagnosticsFailed, true);
+    showSnackbar(msg.popupDiagnosticsFailed, true);
   }
 });
 
@@ -705,7 +870,7 @@ resetBtn.addEventListener('click', async () => {
       syncBytesInUse: saved.syncBytesInUse
     });
   }
-  setFeedback(msg.popupResetDone);
+  showSnackbar(msg.popupResetDone);
 });
 
 void init();
