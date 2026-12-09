@@ -10,57 +10,123 @@
     <main class="popup">
       <header class="popup-header">
         <div class="brand">
-          <img src="./icons/icon-32.png" alt="" class="brand-icon" width="24" height="24" />
-          <div>
+          <img src="./icons/icon-32.png" alt="" class="brand-icon" width="26" height="26" />
+          <div class="brand-copy">
             <h1 id="title-text" class="brand-title">Gemini Folders</h1>
             <p id="stats-text" class="brand-sub">0 folders · 0 chats</p>
           </div>
         </div>
-        <span id="conn-badge" class="status-pill status-offline"></span>
+        <div class="header-right">
+          <button id="open-gemini-btn" type="button" class="pill-btn hidden"></button>
+          <span id="conn-badge" class="status-pill status-offline">OFF</span>
+        </div>
       </header>
 
-      <section class="card">
-        <div class="row-between">
-          <span id="account-label-title" class="muted-label">Account</span>
-          <span id="account-value" class="mono-pill">-</span>
-        </div>
-        <p id="conn-desc" class="helper-text"></p>
-      </section>
+      <nav class="tab-bar" role="tablist">
+        <button id="tab-quick" type="button" class="tab-btn is-active" role="tab" aria-selected="true"></button>
+        <button id="tab-settings" type="button" class="tab-btn" role="tab" aria-selected="false"></button>
+      </nav>
 
-      <section class="card">
-        <div class="row-between">
-          <div class="toggle-text">
-            <span id="hide-title" class="card-title">Hide from Recent</span>
-            <span id="hide-desc" class="helper-text"></span>
+      <!-- Tab 1: Quick Access -->
+      <section id="panel-quick" class="tab-panel" role="tabpanel">
+        <section id="active-chat-card" class="card hidden">
+          <div class="row-between">
+            <span id="active-chat-label" class="muted-label">Active chat</span>
+            <span id="active-chat-title" class="active-chat-name"></span>
           </div>
-          <label class="switch">
-            <input id="hide-toggle" type="checkbox" />
-            <span class="slider"></span>
-          </label>
-        </div>
+          <select id="active-chat-folder" class="select-input"></select>
+        </section>
+
+        <section id="no-active-chat-card" class="card card-compact hidden">
+          <p id="no-active-chat-text" class="helper-text"></p>
+        </section>
+
+        <section class="card">
+          <div class="search-row">
+            <div class="search-wrap">
+              <span id="search-icon-slot" class="search-icon-slot"></span>
+              <input id="quick-search" type="text" class="search-input" />
+              <button id="quick-search-clear" type="button" class="icon-btn search-clear hidden"></button>
+            </div>
+            <div class="tree-btns">
+              <button id="expand-all-btn" type="button" class="icon-btn"></button>
+              <button id="collapse-all-btn" type="button" class="icon-btn"></button>
+            </div>
+          </div>
+          <div id="quick-results" class="quick-results"></div>
+        </section>
+
+        <section class="card">
+          <div class="row-between">
+            <div class="toggle-text">
+              <span id="hide-title" class="card-title">Hide from Recent</span>
+              <span id="hide-desc" class="helper-text"></span>
+            </div>
+            <label class="switch">
+              <input id="hide-toggle" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </section>
       </section>
 
-      <section class="card">
-        <div class="row-between">
-          <span id="storage-title" class="card-title">Storage & Sync</span>
-          <span id="storage-mode-badge" class="mode-badge">Chrome Sync</span>
-        </div>
-        <div class="meter-track" aria-hidden="true">
-          <div id="meter-fill" class="meter-fill"></div>
-        </div>
-        <div class="row-between meter-meta">
-          <span id="quota-text" class="helper-text">0.0 KB / 100 KB</span>
-          <span id="quota-pct" class="helper-text">0%</span>
-        </div>
-      </section>
+      <!-- Tab 2: Settings & Backup -->
+      <section id="panel-settings" class="tab-panel hidden" role="tabpanel">
+        <section class="card">
+          <div class="row-between">
+            <span id="account-label-title" class="muted-label">Account</span>
+            <span id="account-value" class="mono-pill">-</span>
+          </div>
+          <p id="conn-desc" class="helper-text"></p>
+        </section>
 
-      <section class="actions-grid">
-        <button id="export-btn" type="button" class="btn btn-primary"></button>
-        <button id="import-btn" type="button" class="btn btn-secondary"></button>
-        <input id="import-file" type="file" accept="application/json,.json" hidden />
-      </section>
+        <section class="card">
+          <div class="row-between">
+            <div class="inline-label">
+              <span id="lang-icon-slot" class="inline-icon"></span>
+              <span id="lang-title" class="card-title">Language</span>
+            </div>
+            <select id="lang-select" class="select-input select-compact"></select>
+          </div>
+        </section>
 
-      <button id="diag-btn" type="button" class="btn btn-ghost"></button>
+        <section class="card">
+          <div class="row-between">
+            <span id="storage-title" class="card-title">Storage & Sync</span>
+            <span id="storage-mode-badge" class="mode-badge">Chrome Sync</span>
+          </div>
+          <div class="meter-track" aria-hidden="true">
+            <div id="meter-fill" class="meter-fill"></div>
+          </div>
+          <div class="row-between meter-meta">
+            <span id="quota-text" class="helper-text">0.0 KB / 100 KB</span>
+            <span id="quota-pct" class="helper-text">0%</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="row-between">
+            <span id="import-mode-title" class="muted-label">Import mode</span>
+            <div class="seg-group" role="group">
+              <button id="mode-merge-btn" type="button" class="seg-btn is-active"></button>
+              <button id="mode-replace-btn" type="button" class="seg-btn"></button>
+            </div>
+          </div>
+
+          <div class="actions-grid">
+            <button id="export-btn" type="button" class="btn btn-primary"></button>
+            <button id="import-btn" type="button" class="btn btn-secondary"></button>
+            <input id="import-file" type="file" accept="application/json,.json" hidden />
+          </div>
+
+          <button id="export-md-btn" type="button" class="btn btn-secondary btn-full"></button>
+        </section>
+
+        <section class="actions-grid">
+          <button id="diag-btn" type="button" class="btn btn-ghost"></button>
+          <button id="reset-btn" type="button" class="btn btn-ghost btn-danger-ghost"></button>
+        </section>
+      </section>
 
       <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
     </main>
