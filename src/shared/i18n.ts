@@ -1,4 +1,4 @@
-import type { Locale } from './types';
+import type { LanguagePreference, Locale } from './types';
 
 export interface Messages {
   foldersTitle: string;
@@ -91,6 +91,31 @@ export interface Messages {
   popupImportError: string;
   popupImportConfirm: (folders: number, chats: number) => string;
   popupStats: (folders: number, chats: number) => string;
+  popupTabQuick: string;
+  popupTabSettings: string;
+  popupOpenGemini: string;
+  popupCurrentChat: string;
+  popupNoActiveChat: string;
+  popupUncategorized: string;
+  popupSearchChatsPlaceholder: string;
+  popupNoSearchMatches: string;
+  popupEmptyQuickHint: string;
+  popupExpandAll: string;
+  popupCollapseAll: string;
+  popupExpandedAll: string;
+  popupCollapsedAll: string;
+  popupLanguageTitle: string;
+  popupLanguageAuto: string;
+  popupExportMd: string;
+  popupExportedMd: string;
+  popupImportModeTitle: string;
+  popupImportMerge: string;
+  popupImportReplace: string;
+  popupImportedMerge: (folders: number, chats: number) => string;
+  popupImportMergeConfirm: (folders: number, chats: number) => string;
+  popupResetFolders: string;
+  popupResetConfirm: string;
+  popupResetDone: string;
 }
 
 const EN_MESSAGES: Messages = {
@@ -204,7 +229,33 @@ const EN_MESSAGES: Messages = {
   popupImportError: 'Invalid backup JSON file.',
   popupImportConfirm: (folders, chats) =>
     `Replace current account data with ${folders} folders and ${chats} chats?`,
-  popupStats: (folders, chats) => `${folders} folders · ${chats} chats`
+  popupStats: (folders, chats) => `${folders} folders · ${chats} chats`,
+  popupTabQuick: 'Quick Access',
+  popupTabSettings: 'Settings & Backup',
+  popupOpenGemini: 'Open Gemini',
+  popupCurrentChat: 'Active chat',
+  popupNoActiveChat: 'Open a conversation to assign a folder here.',
+  popupUncategorized: 'Uncategorized (Recent)',
+  popupSearchChatsPlaceholder: 'Search categorized chats...',
+  popupNoSearchMatches: 'No matching chats.',
+  popupEmptyQuickHint: 'Organize chats into folders in Gemini to jump to them here.',
+  popupExpandAll: 'Expand all',
+  popupCollapseAll: 'Collapse all',
+  popupExpandedAll: 'Expanded all folders.',
+  popupCollapsedAll: 'Collapsed all folders.',
+  popupLanguageTitle: 'Language',
+  popupLanguageAuto: 'Auto (Gemini)',
+  popupExportMd: 'Export Markdown',
+  popupExportedMd: 'Markdown list downloaded.',
+  popupImportModeTitle: 'Import mode',
+  popupImportMerge: 'Merge',
+  popupImportReplace: 'Replace',
+  popupImportedMerge: (folders, chats) => `Merged +${folders} folders, +${chats} chats.`,
+  popupImportMergeConfirm: (folders, chats) =>
+    `Merge backup (${folders} folders, ${chats} chats) into your current folders?`,
+  popupResetFolders: 'Reset folders',
+  popupResetConfirm: 'Clear all folders and links for this account? Your real Gemini chats will not be deleted.',
+  popupResetDone: 'Folder organization cleared.'
 };
 
 const TR_MESSAGES: Messages = {
@@ -318,7 +369,33 @@ const TR_MESSAGES: Messages = {
   popupImportError: 'Geçersiz yedek dosyası.',
   popupImportConfirm: (folders, chats) =>
     `${folders} klasör ve ${chats} sohbet mevcut hesabın verisiyle değiştirilsin mi?`,
-  popupStats: (folders, chats) => `${folders} klasör · ${chats} sohbet`
+  popupStats: (folders, chats) => `${folders} klasör · ${chats} sohbet`,
+  popupTabQuick: 'Hızlı Erişim',
+  popupTabSettings: 'Ayarlar & Yedek',
+  popupOpenGemini: 'Gemini’yi Aç',
+  popupCurrentChat: 'Aktif sohbet',
+  popupNoActiveChat: 'Buradan klasör atamak için bir sohbet aç.',
+  popupUncategorized: 'Klasörsüz (Son sohbetler)',
+  popupSearchChatsPlaceholder: 'Klasörlü sohbetlerde ara...',
+  popupNoSearchMatches: 'Eşleşen sohbet bulunamadı.',
+  popupEmptyQuickHint: 'Buradan hızlıca ulaşmak için Gemini’de sohbetlerini klasörlere taşı.',
+  popupExpandAll: 'Tümünü aç',
+  popupCollapseAll: 'Tümünü daralt',
+  popupExpandedAll: 'Tüm klasörler açıldı.',
+  popupCollapsedAll: 'Tüm klasörler daraltıldı.',
+  popupLanguageTitle: 'Dil',
+  popupLanguageAuto: 'Otomatik (Gemini)',
+  popupExportMd: 'Markdown Dışa Aktar',
+  popupExportedMd: 'Markdown listesi indirildi.',
+  popupImportModeTitle: 'İçe aktarma modu',
+  popupImportMerge: 'Birleştir',
+  popupImportReplace: 'Üzerine yaz',
+  popupImportedMerge: (folders, chats) => `Birleştirildi: +${folders} klasör, +${chats} sohbet.`,
+  popupImportMergeConfirm: (folders, chats) =>
+    `Yedek (${folders} klasör, ${chats} sohbet) mevcut klasörlerinle birleştirilsin mi?`,
+  popupResetFolders: 'Klasörleri sıfırla',
+  popupResetConfirm: 'Bu hesaptaki tüm klasörler ve sohbet bağlantıları silinsin mi? Gerçek Gemini sohbetlerin silinmez.',
+  popupResetDone: 'Klasör düzeni sıfırlandı.'
 };
 
 const ES_MESSAGES: Messages = {
@@ -432,7 +509,33 @@ const ES_MESSAGES: Messages = {
   popupImportError: 'Archivo JSON de respaldo no válido.',
   popupImportConfirm: (folders, chats) =>
     `¿Reemplazar los datos de la cuenta actual con ${folders} carpetas y ${chats} chats?`,
-  popupStats: (folders, chats) => `${folders} carpetas · ${chats} chats`
+  popupStats: (folders, chats) => `${folders} carpetas · ${chats} chats`,
+  popupTabQuick: 'Acceso rápido',
+  popupTabSettings: 'Ajustes y respaldo',
+  popupOpenGemini: 'Abrir Gemini',
+  popupCurrentChat: 'Chat activo',
+  popupNoActiveChat: 'Abre una conversación para asignarla a una carpeta.',
+  popupUncategorized: 'Sin carpeta (Recientes)',
+  popupSearchChatsPlaceholder: 'Buscar chats organizados...',
+  popupNoSearchMatches: 'No hay chats coincidentes.',
+  popupEmptyQuickHint: 'Organiza chats en carpetas en Gemini para acceder aquí al instante.',
+  popupExpandAll: 'Expandir todo',
+  popupCollapseAll: 'Contraer todo',
+  popupExpandedAll: 'Todas las carpetas expandidas.',
+  popupCollapsedAll: 'Todas las carpetas contraídas.',
+  popupLanguageTitle: 'Idioma',
+  popupLanguageAuto: 'Automático (Gemini)',
+  popupExportMd: 'Exportar Markdown',
+  popupExportedMd: 'Lista Markdown descargada.',
+  popupImportModeTitle: 'Modo de importación',
+  popupImportMerge: 'Combinar',
+  popupImportReplace: 'Reemplazar',
+  popupImportedMerge: (folders, chats) => `Combinado: +${folders} carpetas, +${chats} chats.`,
+  popupImportMergeConfirm: (folders, chats) =>
+    `¿Combinar respaldo (${folders} carpetas, ${chats} chats) con tus carpetas actuales?`,
+  popupResetFolders: 'Restablecer carpetas',
+  popupResetConfirm: '¿Borrar todas las carpetas de esta cuenta? Tus chats reales de Gemini no se eliminarán.',
+  popupResetDone: 'Organización de carpetas borrada.'
 };
 
 const PT_MESSAGES: Messages = {
@@ -546,7 +649,33 @@ const PT_MESSAGES: Messages = {
   popupImportError: 'Arquivo JSON de backup inválido.',
   popupImportConfirm: (folders, chats) =>
     `Substituir os dados da conta atual por ${folders} pastas e ${chats} conversas?`,
-  popupStats: (folders, chats) => `${folders} pastas · ${chats} conversas`
+  popupStats: (folders, chats) => `${folders} pastas · ${chats} conversas`,
+  popupTabQuick: 'Acesso rápido',
+  popupTabSettings: 'Ajustes e backup',
+  popupOpenGemini: 'Abrir Gemini',
+  popupCurrentChat: 'Conversa ativa',
+  popupNoActiveChat: 'Abra uma conversa para atribuir uma pasta aqui.',
+  popupUncategorized: 'Sem pasta (Recentes)',
+  popupSearchChatsPlaceholder: 'Buscar conversas em pastas...',
+  popupNoSearchMatches: 'Nenhuma conversa correspondente.',
+  popupEmptyQuickHint: 'Organize conversas em pastas no Gemini para acessá-las aqui.',
+  popupExpandAll: 'Expandir tudo',
+  popupCollapseAll: 'Recolher tudo',
+  popupExpandedAll: 'Todas as pastas expandidas.',
+  popupCollapsedAll: 'Todas as pastas recolhidas.',
+  popupLanguageTitle: 'Idioma',
+  popupLanguageAuto: 'Automático (Gemini)',
+  popupExportMd: 'Exportar Markdown',
+  popupExportedMd: 'Lista Markdown baixada.',
+  popupImportModeTitle: 'Modo de importação',
+  popupImportMerge: 'Mesclar',
+  popupImportReplace: 'Substituir',
+  popupImportedMerge: (folders, chats) => `Mesclado: +${folders} pastas, +${chats} conversas.`,
+  popupImportMergeConfirm: (folders, chats) =>
+    `Mesclar o backup (${folders} pastas, ${chats} conversas) às pastas atuais?`,
+  popupResetFolders: 'Redefinir pastas',
+  popupResetConfirm: 'Limpar todas as pastas desta conta? Suas conversas reais do Gemini não serão excluídas.',
+  popupResetDone: 'Organização de pastas limpa.'
 };
 
 const DE_MESSAGES: Messages = {
@@ -660,7 +789,33 @@ const DE_MESSAGES: Messages = {
   popupImportError: 'Ungültige Backup-JSON-Datei.',
   popupImportConfirm: (folders, chats) =>
     `Aktuelle Kontodaten durch ${folders} Ordner und ${chats} Chats ersetzen?`,
-  popupStats: (folders, chats) => `${folders} Ordner · ${chats} Chats`
+  popupStats: (folders, chats) => `${folders} Ordner · ${chats} Chats`,
+  popupTabQuick: 'Schnellzugriff',
+  popupTabSettings: 'Einstellungen & Backup',
+  popupOpenGemini: 'Gemini öffnen',
+  popupCurrentChat: 'Aktiver Chat',
+  popupNoActiveChat: 'Öffne einen Chat, um ihn hier zuzuordnen.',
+  popupUncategorized: 'Ohne Ordner (Letzte)',
+  popupSearchChatsPlaceholder: 'Sortierte Chats suchen...',
+  popupNoSearchMatches: 'Keine passenden Chats.',
+  popupEmptyQuickHint: 'Sortiere Chats in Gemini in Ordner, um hier direkt darauf zuzugreifen.',
+  popupExpandAll: 'Alle ausklappen',
+  popupCollapseAll: 'Alle einklappen',
+  popupExpandedAll: 'Alle Ordner ausgeklappt.',
+  popupCollapsedAll: 'Alle Ordner eingeklappt.',
+  popupLanguageTitle: 'Sprache',
+  popupLanguageAuto: 'Automatisch (Gemini)',
+  popupExportMd: 'Markdown exportieren',
+  popupExportedMd: 'Markdown-Liste heruntergeladen.',
+  popupImportModeTitle: 'Importmodus',
+  popupImportMerge: 'Zusammenführen',
+  popupImportReplace: 'Ersetzen',
+  popupImportedMerge: (folders, chats) => `Zusammengeführt: +${folders} Ordner, +${chats} Chats.`,
+  popupImportMergeConfirm: (folders, chats) =>
+    `Backup (${folders} Ordner, ${chats} Chats) mit deinen aktuellen Ordnern zusammenführen?`,
+  popupResetFolders: 'Ordner zurücksetzen',
+  popupResetConfirm: 'Alle Ordner dieses Kontos löschen? Deine echten Gemini-Chats bleiben erhalten.',
+  popupResetDone: 'Ordnerstruktur zurückgesetzt.'
 };
 
 const FR_MESSAGES: Messages = {
@@ -774,7 +929,33 @@ const FR_MESSAGES: Messages = {
   popupImportError: 'Fichier JSON de sauvegarde invalide.',
   popupImportConfirm: (folders, chats) =>
     `Remplacer les données du compte actuel par ${folders} dossiers et ${chats} discussions ?`,
-  popupStats: (folders, chats) => `${folders} dossiers · ${chats} discussions`
+  popupStats: (folders, chats) => `${folders} dossiers · ${chats} discussions`,
+  popupTabQuick: 'Accès rapide',
+  popupTabSettings: 'Paramètres et sauvegarde',
+  popupOpenGemini: 'Ouvrir Gemini',
+  popupCurrentChat: 'Discussion active',
+  popupNoActiveChat: 'Ouvrez une discussion pour l’assigner à un dossier.',
+  popupUncategorized: 'Non classée (Récents)',
+  popupSearchChatsPlaceholder: 'Rechercher dans vos dossiers...',
+  popupNoSearchMatches: 'Aucune discussion correspondante.',
+  popupEmptyQuickHint: 'Classez des discussions dans Gemini pour y accéder rapidement ici.',
+  popupExpandAll: 'Tout déplier',
+  popupCollapseAll: 'Tout replier',
+  popupExpandedAll: 'Tous les dossiers dépliés.',
+  popupCollapsedAll: 'Tous les dossiers repliés.',
+  popupLanguageTitle: 'Langue',
+  popupLanguageAuto: 'Automatique (Gemini)',
+  popupExportMd: 'Exporter Markdown',
+  popupExportedMd: 'Liste Markdown téléchargée.',
+  popupImportModeTitle: 'Mode d’importation',
+  popupImportMerge: 'Fusionner',
+  popupImportReplace: 'Remplacer',
+  popupImportedMerge: (folders, chats) => `Fusionné : +${folders} dossiers, +${chats} discussions.`,
+  popupImportMergeConfirm: (folders, chats) =>
+    `Fusionner la sauvegarde (${folders} dossiers, ${chats} discussions) avec vos dossiers actuels ?`,
+  popupResetFolders: 'Réinitialiser les dossiers',
+  popupResetConfirm: 'Effacer tous les dossiers de ce compte ? Vos vraies discussions Gemini ne seront pas supprimées.',
+  popupResetDone: 'Organisation des dossiers réinitialisée.'
 };
 
 const JA_MESSAGES: Messages = {
@@ -888,7 +1069,33 @@ const JA_MESSAGES: Messages = {
   popupImportError: '無効なバックアップJSONファイルです。',
   popupImportConfirm: (folders, chats) =>
     `現在のアカウントデータをフォルダー ${folders}件・チャット ${chats}件で置き換えますか？`,
-  popupStats: (folders, chats) => `フォルダー ${folders} · チャット ${chats}`
+  popupStats: (folders, chats) => `フォルダー ${folders} · チャット ${chats}`,
+  popupTabQuick: 'クイックアクセス',
+  popupTabSettings: '設定・バックアップ',
+  popupOpenGemini: 'Geminiを開く',
+  popupCurrentChat: '現在のチャット',
+  popupNoActiveChat: 'チャットを開くとここからフォルダーを指定できます。',
+  popupUncategorized: '未整理（最近）',
+  popupSearchChatsPlaceholder: '整理済みチャットを検索...',
+  popupNoSearchMatches: '一致するチャットがありません。',
+  popupEmptyQuickHint: 'Geminiでチャットをフォルダーに整理すると、ここからすぐ開けます。',
+  popupExpandAll: 'すべて展開',
+  popupCollapseAll: 'すべて折りたたむ',
+  popupExpandedAll: 'すべてのフォルダーを展開しました。',
+  popupCollapsedAll: 'すべてのフォルダーを折りたたみました。',
+  popupLanguageTitle: '言語',
+  popupLanguageAuto: '自動（Gemini）',
+  popupExportMd: 'Markdown書き出し',
+  popupExportedMd: 'Markdownリストをダウンロードしました。',
+  popupImportModeTitle: '読み込みモード',
+  popupImportMerge: '統合',
+  popupImportReplace: '置き換え',
+  popupImportedMerge: (folders, chats) => `統合完了: +${folders} フォルダー・+${chats} チャット`,
+  popupImportMergeConfirm: (folders, chats) =>
+    `バックアップ（フォルダー ${folders}件・チャット ${chats}件）を現在のフォルダーに統合しますか？`,
+  popupResetFolders: 'フォルダーをリセット',
+  popupResetConfirm: 'このアカウントのフォルダー整理をすべて消去しますか？Geminiの実際のチャットは削除されません。',
+  popupResetDone: 'フォルダー整理をリセットしました。'
 };
 
 const KO_MESSAGES: Messages = {
@@ -1002,7 +1209,33 @@ const KO_MESSAGES: Messages = {
   popupImportError: '유효하지 않은 백업 JSON 파일입니다.',
   popupImportConfirm: (folders, chats) =>
     `현재 계정 데이터를 폴더 ${folders}개, 채팅 ${chats}개로 덮어쓸까요?`,
-  popupStats: (folders, chats) => `폴더 ${folders} · 채팅 ${chats}`
+  popupStats: (folders, chats) => `폴더 ${folders} · 채팅 ${chats}`,
+  popupTabQuick: '빠른 실행',
+  popupTabSettings: '설정 및 백업',
+  popupOpenGemini: 'Gemini 열기',
+  popupCurrentChat: '현재 채팅',
+  popupNoActiveChat: '채팅을 열면 여기서 바로 폴더를 지정할 수 있습니다.',
+  popupUncategorized: '미분류 (최근 목록)',
+  popupSearchChatsPlaceholder: '분류된 채팅 검색...',
+  popupNoSearchMatches: '일치하는 채팅이 없습니다.',
+  popupEmptyQuickHint: 'Gemini에서 채팅을 폴더로 정리하면 여기서 바로 열 수 있습니다.',
+  popupExpandAll: '모두 펼치기',
+  popupCollapseAll: '모두 접기',
+  popupExpandedAll: '모든 폴더를 펼쳤습니다.',
+  popupCollapsedAll: '모든 폴더를 접었습니다.',
+  popupLanguageTitle: '언어',
+  popupLanguageAuto: '자동 (Gemini)',
+  popupExportMd: 'Markdown 내보내기',
+  popupExportedMd: 'Markdown 목록을 다운로드했습니다.',
+  popupImportModeTitle: '가져오기 방식',
+  popupImportMerge: '병합',
+  popupImportReplace: '덮어쓰기',
+  popupImportedMerge: (folders, chats) => `병합 완료: +${folders} 폴더, +${chats} 채팅.`,
+  popupImportMergeConfirm: (folders, chats) =>
+    `백업(폴더 ${folders}개, 채팅 ${chats}개)을 현재 폴더에 병합할까요?`,
+  popupResetFolders: '폴더 초기화',
+  popupResetConfirm: '이 계정의 모든 폴더 구성을 지울까요? 실제 Gemini 채팅은 삭제되지 않습니다.',
+  popupResetDone: '폴더 구성이 초기화되었습니다.'
 };
 
 const ZH_MESSAGES: Messages = {
@@ -1116,7 +1349,33 @@ const ZH_MESSAGES: Messages = {
   popupImportError: '无效的备份 JSON 文件。',
   popupImportConfirm: (folders, chats) =>
     `确定用 ${folders} 个文件夹和 ${chats} 个对话覆盖当前账号数据吗？`,
-  popupStats: (folders, chats) => `${folders} 个文件夹 · ${chats} 个对话`
+  popupStats: (folders, chats) => `${folders} 个文件夹 · ${chats} 个对话`,
+  popupTabQuick: '快速访问',
+  popupTabSettings: '设置与备份',
+  popupOpenGemini: '打开 Gemini',
+  popupCurrentChat: '当前对话',
+  popupNoActiveChat: '打开任意对话后即可在此指定文件夹。',
+  popupUncategorized: '未分类（最近）',
+  popupSearchChatsPlaceholder: '搜索已归类对话...',
+  popupNoSearchMatches: '无匹配对话。',
+  popupEmptyQuickHint: '在 Gemini 中将对话放入文件夹后，可在此快速搜索并跳转。',
+  popupExpandAll: '全部展开',
+  popupCollapseAll: '全部折叠',
+  popupExpandedAll: '已展开全部文件夹。',
+  popupCollapsedAll: '已折叠全部文件夹。',
+  popupLanguageTitle: '语言',
+  popupLanguageAuto: '自动（Gemini）',
+  popupExportMd: '导出 Markdown',
+  popupExportedMd: 'Markdown 列表已下载。',
+  popupImportModeTitle: '导入方式',
+  popupImportMerge: '合并',
+  popupImportReplace: '覆盖',
+  popupImportedMerge: (folders, chats) => `已合并：+${folders} 个文件夹，+${chats} 个对话。`,
+  popupImportMergeConfirm: (folders, chats) =>
+    `将备份（${folders} 个文件夹，${chats} 个对话）合并到当前文件夹中吗？`,
+  popupResetFolders: '重置文件夹',
+  popupResetConfirm: '确定清空此账号的所有文件夹结构吗？Gemini 中的实际对话不会被删除。',
+  popupResetDone: '已重置文件夹结构。'
 };
 
 const MESSAGE_MAP: Record<Locale, Messages> = {
@@ -1133,6 +1392,18 @@ const MESSAGE_MAP: Record<Locale, Messages> = {
 
 export const SUPPORTED_LOCALES: readonly Locale[] = ['en', 'tr', 'es', 'pt', 'de', 'fr', 'ja', 'ko', 'zh'];
 
+export const LOCALE_ENDONYMS: ReadonlyArray<{ value: Locale; label: string }> = [
+  { value: 'en', label: 'English' },
+  { value: 'tr', label: 'Türkçe' },
+  { value: 'es', label: 'Español' },
+  { value: 'pt', label: 'Português' },
+  { value: 'de', label: 'Deutsch' },
+  { value: 'fr', label: 'Français' },
+  { value: 'ja', label: '日本語' },
+  { value: 'ko', label: '한국어' },
+  { value: 'zh', label: '中文' }
+];
+
 export function detectLocale(docLang?: string | null): Locale {
   const lang = (docLang || (typeof navigator !== 'undefined' ? navigator.language : 'en'))
     .trim()
@@ -1142,6 +1413,16 @@ export function detectLocale(docLang?: string | null): Locale {
     return base as Locale;
   }
   return 'en';
+}
+
+export function resolveLocale(
+  languagePref?: LanguagePreference | null,
+  docLang?: string | null
+): Locale {
+  if (languagePref && languagePref !== 'auto' && languagePref in MESSAGE_MAP) {
+    return languagePref;
+  }
+  return detectLocale(docLang);
 }
 
 export function getMessages(locale: Locale): Messages {
