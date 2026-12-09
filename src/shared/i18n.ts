@@ -210,7 +210,7 @@ const EN_MESSAGES: Messages = {
     red: 'Red',
     pink: 'Pink'
   },
-  popupTitle: 'Gemini Folders',
+  popupTitle: 'GemFold',
   popupConnected: 'Connected to active Gemini tab',
   popupOffline: 'No active Gemini tab (showing last account)',
   popupAccount: 'Account',
@@ -350,7 +350,7 @@ const TR_MESSAGES: Messages = {
     red: 'Kırmızı',
     pink: 'Pembe'
   },
-  popupTitle: 'Gemini Klasörleri',
+  popupTitle: 'GemFold',
   popupConnected: 'Gemini sekmesi aktif',
   popupOffline: 'Aktif Gemini sekmesi bulunamadı (son hesap gösteriliyor)',
   popupAccount: 'Hesap',
@@ -490,7 +490,7 @@ const ES_MESSAGES: Messages = {
     red: 'Rojo',
     pink: 'Rosa'
   },
-  popupTitle: 'Gemini Folders',
+  popupTitle: 'GemFold',
   popupConnected: 'Conectado a la pestaña activa de Gemini',
   popupOffline: 'Sin pestaña activa de Gemini (última cuenta)',
   popupAccount: 'Cuenta',
@@ -630,7 +630,7 @@ const PT_MESSAGES: Messages = {
     red: 'Vermelho',
     pink: 'Rosa'
   },
-  popupTitle: 'Gemini Folders',
+  popupTitle: 'GemFold',
   popupConnected: 'Conectado à aba ativa do Gemini',
   popupOffline: 'Nenhuma aba ativa do Gemini (última conta)',
   popupAccount: 'Conta',
@@ -770,7 +770,7 @@ const DE_MESSAGES: Messages = {
     red: 'Rot',
     pink: 'Pink'
   },
-  popupTitle: 'Gemini Folders',
+  popupTitle: 'GemFold',
   popupConnected: 'Mit aktivem Gemini-Tab verbunden',
   popupOffline: 'Kein aktiver Gemini-Tab (letztes Konto)',
   popupAccount: 'Konto',
@@ -910,7 +910,7 @@ const FR_MESSAGES: Messages = {
     red: 'Rouge',
     pink: 'Rose'
   },
-  popupTitle: 'Gemini Folders',
+  popupTitle: 'GemFold',
   popupConnected: 'Connecté à l’onglet Gemini actif',
   popupOffline: 'Aucun onglet Gemini actif (dernier compte)',
   popupAccount: 'Compte',
@@ -1050,7 +1050,7 @@ const JA_MESSAGES: Messages = {
     red: 'レッド',
     pink: 'ピンク'
   },
-  popupTitle: 'Gemini Folders',
+  popupTitle: 'GemFold',
   popupConnected: 'アクティブなGeminiタブに接続中',
   popupOffline: 'Geminiタブが見つかりません（前回のアカウント）',
   popupAccount: 'アカウント',
@@ -1190,7 +1190,7 @@ const KO_MESSAGES: Messages = {
     red: '빨강',
     pink: '분홍'
   },
-  popupTitle: 'Gemini Folders',
+  popupTitle: 'GemFold',
   popupConnected: '활성 Gemini 탭에 연결됨',
   popupOffline: '활성 Gemini 탭 없음 (마지막 계정 표시)',
   popupAccount: '계정',
@@ -1330,7 +1330,7 @@ const ZH_MESSAGES: Messages = {
     red: '红色',
     pink: '粉色'
   },
-  popupTitle: 'Gemini Folders',
+  popupTitle: 'GemFold',
   popupConnected: '已连接到当前 Gemini 标签页',
   popupOffline: '未检测到 Gemini 标签页（显示上次账号）',
   popupAccount: '账号',

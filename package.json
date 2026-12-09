@@ -1,9 +1,21 @@
 {
-  "name": "gemini-folder-extension",
+  "name": "gemfold",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Chrome Manifest V3 extension adding nested folders and drag & drop organization to Google Gemini.",
+  "license": "MIT",
+  "description": "GemFold - Nested folders, drag & drop organization, bulk actions, and Chrome Sync for Google Gemini.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sezergumus/gemfold.git"
+  },
+  "keywords": [
+    "chrome-extension",
+    "manifest-v3",
+    "google-gemini",
+    "folders",
+    "drag-and-drop"
+  ],
   "scripts": {
     "icons": "node scripts/generate-icons.mjs",
     "typecheck": "tsc --noEmit",

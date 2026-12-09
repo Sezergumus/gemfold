@@ -189,7 +189,7 @@ export async function deleteGeminiChatNatively(
 
   const item = findNativeConversationItem(chatId);
   if (!item) {
-    console.warn('[Gemini Folders] Delete skipped: not-in-dom', chatId);
+    console.warn('[GemFold] Delete skipped: not-in-dom', chatId);
     return { ok: false, reason: 'not-in-dom' };
   }
 
@@ -207,7 +207,7 @@ export async function deleteGeminiChatNatively(
 
     const trigger = await waitFor(() => findMenuTrigger(item), 250, signal);
     if (!trigger) {
-      console.warn('[Gemini Folders] Delete skipped: menu-trigger-missing');
+      console.warn('[GemFold] Delete skipped: menu-trigger-missing');
       return { ok: false, reason: 'menu-trigger-missing' };
     }
 
@@ -222,7 +222,7 @@ export async function deleteGeminiChatNatively(
     const deleteMenuItem = await waitFor(() => findDeleteMenuItem(), 2000, signal);
     if (!deleteMenuItem) {
       dismissCdkMenus();
-      console.warn('[Gemini Folders] Delete skipped: delete-item-missing');
+      console.warn('[GemFold] Delete skipped: delete-item-missing');
       return { ok: false, reason: 'delete-item-missing' };
     }
 
@@ -231,7 +231,7 @@ export async function deleteGeminiChatNatively(
     const confirmMatch = await waitFor(() => findDeleteConfirmDialog(), 2000, signal);
     if (!confirmMatch) {
       dismissCdkMenus();
-      console.warn('[Gemini Folders] Delete skipped: confirm-missing');
+      console.warn('[GemFold] Delete skipped: confirm-missing');
       return { ok: false, reason: 'confirm-missing' };
     }
 
@@ -243,7 +243,7 @@ export async function deleteGeminiChatNatively(
       signal
     );
     if (!removed) {
-      console.warn('[Gemini Folders] Delete skipped: timeout');
+      console.warn('[GemFold] Delete skipped: timeout');
       return { ok: false, reason: 'timeout' };
     }
 

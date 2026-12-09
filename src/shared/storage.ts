@@ -127,7 +127,7 @@ export function parseImportPayload(rawJson: string): AccountState {
     return validateAndNormalizeState(record);
   }
 
-  throw new Error('Unrecognized Gemini Folders backup format');
+  throw new Error('Unrecognized GemFold backup format');
 }
 
 function metaKeyFor(accountKey: string): string {

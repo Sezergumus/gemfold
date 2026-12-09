@@ -747,7 +747,7 @@ exportBtn.addEventListener('click', () => {
 
   const a = document.createElement('a');
   a.href = url;
-  a.download = `gemini-folders-backup-${date}.json`;
+  a.download = `gemfold-backup-${date}.json`;
   a.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   showSnackbar(msg.popupExported);
@@ -763,7 +763,7 @@ exportMdBtn.addEventListener('click', () => {
 
   const a = document.createElement('a');
   a.href = url;
-  a.download = `gemini-folders-${date}.md`;
+  a.download = `gemfold-${date}.md`;
   a.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   showSnackbar(msg.popupExportedMd);

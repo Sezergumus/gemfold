@@ -728,7 +728,7 @@ export function exportStateToMarkdown(
   accountIndex?: string | null
 ): string {
   const prefix = accountIndex ? `/u/${accountIndex}/app/` : '/app/';
-  const lines: string[] = ['# Gemini Folders', ''];
+  const lines: string[] = ['# GemFold', ''];
 
   const walk = (parentId: string | null, depth: number) => {
     const folders = getChildFolders(state, parentId);

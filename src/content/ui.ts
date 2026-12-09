@@ -91,7 +91,7 @@ export class FolderUI {
 
     this.rootEl = document.createElement('section');
     this.rootEl.id = 'gfe-root';
-    this.rootEl.setAttribute('aria-label', 'Gemini Folders');
+    this.rootEl.setAttribute('aria-label', 'GemFold');
 
     this.portalEl = document.createElement('div');
     this.portalEl.id = 'gfe-portal';
